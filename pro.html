@@ -21,7 +21,7 @@
 <p>Textiles et objets du Kyūshū, choisis pour les boutiques.</p>
 <form id="access">
 <label for="password">Code d’accès</label>
-<input id="password" type="password" required autocomplete="off">
+<input id="password" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
 <div class="actions"><button>Découvrir la sélection</button></div>
 <p id="error" role="alert"></p>
 </form>
@@ -63,6 +63,7 @@
 </section>
 </div>
 </main>
+<footer style="text-align:center;color:#655b50;font-size:12px;padding:24px 16px;border-top:1px solid var(--line)">La Cofu by M Global Japan</footer>
 <script>
 const byId = id => document.getElementById(id);
 const imageRoot = 'https://lacofu2.weebly.com/uploads/2/2/0/6/22062792/';
@@ -116,7 +117,7 @@ function showCatalogue(open) {
 }
 byId('access').addEventListener('submit',event => {
   event.preventDefault();
-  if (byId('password').value.trim() !== 'KYUSHU27') {
+  if (byId('password').value.normalize('NFKC').replace(/\s/g, '').toUpperCase() !== 'KYUSHU27') {
     byId('error').textContent = 'Mot de passe incorrect.';
     byId('password').focus();
     return;
