@@ -1403,7 +1403,7 @@ dialog.lightbox .lightbox-stage img {
   object-fit: contain;
   margin-inline: auto;
 }
-dialog.lightbox .lightbox-stage img[style*="width"] { height: auto; }
+
 .lightbox-footer { text-align: center; font-variant-numeric: tabular-nums; }
 .lightbox-footer p { margin: 0 0 6px; color: inherit; }
 #shop-photo-caption:empty { display: none; }
@@ -1580,6 +1580,24 @@ main > #decouvrir-collections { padding-top: 0; }
   .showroom-market-feature, .showroom-next-grid { grid-template-columns: minmax(0, 1fr); }
   .showroom-market-feature-image { min-height: 0; height: auto; }
   .showroom-next-grid .showroom-private-entry { min-height: 115px; }
+}
+</style>
+<style>
+#shop-lightbox-stage {
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; touch-action: none; cursor: default;
+}
+#shop-lightbox-stage.is-zoomed { cursor: grab; }
+#shop-lightbox-stage.is-zoomed.is-manipulating { cursor: grabbing; }
+#shop-lightbox-stage img { transform-origin: center; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+#shop-lightbox-stage.animate-zoom img { transition: transform 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #shop-lightbox-stage.animate-zoom img { transition: none; }
+}
+
+dialog.lightbox #shop-lightbox-stage img {
+  width: auto; height: auto; max-width: 100%; max-height: 100%;
+  flex: none; margin: 0; object-fit: contain;
 }
 </style>
 </head><body data-lang="fr"><header id="lc-common-header"><a class="lc-common-logo" href="index.html"><img alt="La Cofu" src="https://lacofu2.weebly.com/uploads/2/2/0/6/22062792/editor/official-logo.jpeg?1758860028"/></a><nav aria-label="Navigation principale"><a href="index.html"><span data-lc-fr="">Accueil</span><span data-lc-en="">Home</span></a><a href="about.html"><span data-lc-fr="">Notre histoire</span><span data-lc-en="">About us</span></a><a href="experiences.html"><span data-lc-fr="">Expériences</span><span data-lc-en="">Experiences</span></a><a href="residencies.html"><span data-lc-fr="">Résidences</span><span data-lc-en="">Residencies</span></a><a href="locations.html"><span data-lc-fr="">Lieux</span><span data-lc-en="">Locations</span></a><a href="campings.html"><span data-lc-fr="">Camping &amp; Resort</span><span data-lc-en="">Camping &amp; Resort</span></a><a aria-current="page" href="shop.html"><span data-lc-fr="">Collection</span><span data-lc-en="">Collection</span></a><a href="marche.html"><span data-lc-fr="">Brocantes</span><span data-lc-en="">Flea markets</span></a><a href="contact.html"><span data-lc-fr="">Contact</span><span data-lc-en="">Contact</span></a><a class="pro-access" href="pro.html"><span data-lc-fr="">Salon privé</span><span data-lc-en="">Private Showroom</span></a></nav><div class="lc-common-social"><a aria-label="Instagram" href="https://www.instagram.com/lacofu/" rel="noopener noreferrer" target="_blank" title="Instagram"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" fill="currentColor" r="1" stroke="none"></circle></svg></a><a aria-label="Facebook" href="https://www.facebook.com/profile.php?id=61592892426983" rel="noopener noreferrer" target="_blank" title="Facebook"><svg fill="currentColor" viewbox="0 0 24 24"><path d="M14 21v-8h3l.5-3H14V8c0-1 .3-2 2-2h2V3h-3c-3 0-5 2-5 5v2H7v3h3v8z"></path></svg></a></div><div class="lc-common-lang"><button data-lc-choice="fr" type="button">FR</button><span>/</span><button data-lc-choice="en" type="button">EN</button></div><button aria-controls="lc-common-panel" aria-expanded="false" aria-label="Menu" class="lc-common-burger" type="button">☰</button></header><div id="lc-common-veil"></div><div aria-label="Menu mobile" id="lc-common-panel" role="navigation"><a href="index.html"><span data-lc-fr="">Accueil</span><span data-lc-en="">Home</span></a><a href="about.html"><span data-lc-fr="">Notre histoire</span><span data-lc-en="">About us</span></a><a href="experiences.html"><span data-lc-fr="">Expériences</span><span data-lc-en="">Experiences</span></a><a href="residencies.html"><span data-lc-fr="">Résidences</span><span data-lc-en="">Residencies</span></a><a href="locations.html"><span data-lc-fr="">Lieux</span><span data-lc-en="">Locations</span></a><a href="campings.html"><span data-lc-fr="">Camping &amp; Resort</span><span data-lc-en="">Camping &amp; Resort</span></a><a aria-current="page" href="shop.html"><span data-lc-fr="">Collection</span><span data-lc-en="">Collection</span></a><a href="marche.html"><span data-lc-fr="">Brocantes</span><span data-lc-en="">Flea markets</span></a><a href="contact.html"><span data-lc-fr="">Contact</span><span data-lc-en="">Contact</span></a><a class="pro-access" href="pro.html"><span data-lc-fr="">Salon privé</span><span data-lc-en="">Private Showroom</span></a></div><div class="hero"><img alt="La Cofu — vintage objects and textiles" src="https://lacofu2.weebly.com/uploads/2/2/0/6/22062792/screenshot-2026-11-10-at-12-48-14_orig.png"/></div><main><div class="wrap"><div class="intro"><div class="eyebrow"><span class="eyebrow-first">Textiles · Objets</span> · <span class="eyebrow-last">Histoires du Japon</span></div>
@@ -1823,18 +1841,119 @@ https://lacofu2.weebly.com/uploads/2/2/0/6/22062792/screenshot-2026-05-12-at-13-
     const photos = Array.from(document.querySelectorAll('[data-full]'));
     let group = [];
     let active = 0;
-    let scale = 1;
-    let touchStart = null;
+    function createPhotoZoom({ stage, image, decrease, reset, increase, maximum, swipe, percentSpace }) {
+      const pointers = new Map();
+      let scale = 1;
+      let x = 0;
+      let y = 0;
+      let swipeStart = null;
 
-    function updateZoom(level) {
-      scale = Math.min(3, Math.max(1, level));
-      image.style.width = scale === 1 ? '' : (scale * 100) + '%';
-      image.style.maxHeight = scale === 1 ? '' : 'none';
-      zoomReset.textContent = Math.round(scale * 100) + ' %';
-      zoomOut.disabled = scale === 1;
-      zoomIn.disabled = scale === 3;
-      if (scale === 1) stage.scrollTo(0, 0);
+      function paint() {
+        const limitX = Math.max(0, (image.offsetWidth * scale - stage.clientWidth) / 2);
+        const limitY = Math.max(0, (image.offsetHeight * scale - stage.clientHeight) / 2);
+        x = Math.min(limitX, Math.max(-limitX, x));
+        y = Math.min(limitY, Math.max(-limitY, y));
+        image.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+        stage.classList.toggle('is-zoomed', scale > 1);
+        reset.textContent = Math.round(scale * 100) + percentSpace + '%';
+        decrease.disabled = scale === 1;
+        increase.disabled = scale === maximum;
+      }
+
+      function zoom(level, oldCenter, newCenter = oldCenter) {
+        const next = Math.min(maximum, Math.max(1, level));
+        if (oldCenter && newCenter) {
+          const bounds = stage.getBoundingClientRect();
+          const centerX = bounds.left + bounds.width / 2;
+          const centerY = bounds.top + bounds.height / 2;
+          const ratio = next / scale;
+          x = newCenter.x - centerX - (oldCenter.x - centerX - x) * ratio;
+          y = newCenter.y - centerY - (oldCenter.y - centerY - y) * ratio;
+        }
+        scale = next;
+        if (scale > 1) swipeStart = null;
+        paint();
+      }
+
+      function clear() {
+        pointers.clear();
+        swipeStart = null;
+        stage.classList.remove('is-manipulating');
+        stage.classList.remove('animate-zoom');
+        scale = 1;
+        x = y = 0;
+        paint();
+      }
+
+      function animateZoom(level) {
+        stage.classList.add('animate-zoom');
+        zoom(level);
+      }
+
+      decrease.addEventListener('click', () => animateZoom((Math.round(scale * 100) - 10) / 100));
+      reset.addEventListener('click', () => animateZoom(1));
+      increase.addEventListener('click', () => animateZoom((Math.round(scale * 100) + 10) / 100));
+      stage.addEventListener('dblclick', () => animateZoom(scale > 1 ? 1 : 2));
+      stage.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        stage.classList.remove('animate-zoom');
+        const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1);
+        zoom(scale * Math.exp(-delta * 0.0015), { x: event.clientX, y: event.clientY });
+      }, { passive: false });
+
+      stage.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || pointers.size >= 2) return;
+        const point = { x: event.clientX, y: event.clientY };
+        swipeStart = event.pointerType === 'touch' && scale === 1 && !pointers.size
+          ? { ...point, id: event.pointerId } : null;
+        pointers.set(event.pointerId, point);
+        stage.setPointerCapture(event.pointerId);
+        stage.classList.remove('animate-zoom');
+        stage.classList.add('is-manipulating');
+      });
+
+      stage.addEventListener('pointermove', (event) => {
+        const before = pointers.get(event.pointerId);
+        if (!before) return;
+        const after = { x: event.clientX, y: event.clientY };
+        pointers.set(event.pointerId, after);
+        if (pointers.size === 2) {
+          const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)[1];
+          const distance = Math.hypot(before.x - other.x, before.y - other.y);
+          if (!distance) return;
+          const nextDistance = Math.hypot(after.x - other.x, after.y - other.y);
+          const midpoint = (point) => ({ x: (point.x + other.x) / 2, y: (point.y + other.y) / 2 });
+          zoom(scale * nextDistance / distance, midpoint(before), midpoint(after));
+        } else if (scale > 1) {
+          x += after.x - before.x;
+          y += after.y - before.y;
+          paint();
+        }
+      });
+
+      function endPointer(event) {
+        if (!pointers.delete(event.pointerId)) return;
+        const start = swipeStart;
+        swipeStart = null;
+        if (!pointers.size) stage.classList.remove('is-manipulating');
+        if (event.type !== 'pointerup' || start?.id !== event.pointerId || scale !== 1) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dx) >= 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) swipe(dx < 0 ? 1 : -1);
+      }
+
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        stage.addEventListener(type, endPointer);
+      }
+      image.addEventListener('load', paint);
+      new ResizeObserver(paint).observe(stage);
+      return { clear };
     }
+    const photoZoom = createPhotoZoom({
+      stage, image, decrease: zoomOut, reset: zoomReset, increase: zoomIn,
+      maximum: 3, swipe: step, percentSpace: ' '
+    });
+
     function showPhoto() {
       const item = group[active];
       const thumbnail = item.querySelector('img');
@@ -1843,7 +1962,7 @@ https://lacofu2.weebly.com/uploads/2/2/0/6/22062792/screenshot-2026-05-12-at-13-
       caption.textContent = image.alt;
       count.textContent = (active + 1) + ' / ' + group.length;
       previous.disabled = next.disabled = group.length < 2;
-      updateZoom(1);
+      photoZoom.clear();
     }
     function step(offset) {
       if (group.length > 1) {
@@ -1906,9 +2025,6 @@ https://lacofu2.weebly.com/uploads/2/2/0/6/22062792/screenshot-2026-05-12-at-13-
     }
     previous.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
-    zoomOut.addEventListener('click', () => updateZoom(scale / 1.35));
-    zoomReset.addEventListener('click', () => updateZoom(1));
-    zoomIn.addEventListener('click', () => updateZoom(scale * 1.35));
     document.getElementById('closebox').addEventListener('click', () => lightbox.close());
     lightbox.addEventListener('click', function (event) {
       if (event.target === lightbox) lightbox.close();
@@ -1920,17 +2036,7 @@ https://lacofu2.weebly.com/uploads/2/2/0/6/22062792/screenshot-2026-05-12-at-13-
         step(event.key === 'ArrowLeft' ? -1 : 1);
       }
     });
-    stage.addEventListener('touchstart', function (event) {
-      touchStart = scale === 1 && event.touches.length === 1 ? event.touches[0] : null;
-    }, { passive: true });
-    stage.addEventListener('touchend', function (event) {
-      if (!touchStart) return;
-      const end = event.changedTouches[0];
-      const delta = end.clientX - touchStart.clientX;
-      if (Math.abs(delta) > 45 && Math.abs(end.clientY - touchStart.clientY) < 65) step(delta < 0 ? 1 : -1);
-      touchStart = null;
-    }, { passive: true });
-    stage.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready);else ready();
 })();</script><div aria-label="Vidéo Obi Tee" aria-modal="true" class="tee-modal" hidden="" id="tee-video-modal" role="dialog"><div class="tee-modal-panel"><button aria-label="Fermer la vidéo" class="tee-modal-close" id="tee-video-close" type="button">×</button><iframe allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" id="tee-video-frame" title="Vidéo Obi Tee"></iframe></div></div>
