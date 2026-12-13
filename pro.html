@@ -171,6 +171,10 @@ main.wrap #demande,main.wrap #lc-payment-info{background:rgba(246,242,233,.70)!i
 .intro .actions>.lc-google-booking button,.intro .actions>.lc-google-booking a.button,.intro .actions>.lc-meeting-open{box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;height:52px!important;min-height:52px!important;margin:0!important;padding:8px 10px!important;display:flex!important;align-items:center!important;justify-content:center!important;font:600 15px/1.25 Raleway,Arial,sans-serif!important;text-align:center!important;border-radius:4px!important;white-space:normal!important;box-shadow:none!important}
 .intro .actions>.lc-google-booking [hidden]{display:none!important}
 @media(max-width:380px){.intro .actions{gap:8px!important}.intro .actions>.lc-google-booking button,.intro .actions>.lc-google-booking a.button,.intro .actions>.lc-meeting-open{font-size:13px!important;padding:6px!important}}
+
+.intro .actions>.lc-google-booking{position:relative}
+.intro .actions>.lc-google-booking .lc-booking-cta{box-sizing:border-box!important;width:100%!important;height:52px!important;min-height:52px!important;margin:0!important;padding:8px 10px!important;display:flex!important;align-items:center!important;justify-content:center!important;font:600 15px/1.25 Raleway,Arial,sans-serif!important;text-align:center!important;border-radius:4px!important;white-space:normal!important;background:#30465c!important;color:#fff!important;border:1px solid #30465c!important;cursor:pointer}
+.intro .actions>.lc-google-booking .lc-google-mount{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;left:-10000px!important;top:0!important}
 </style>
 </head>
 <body>
@@ -179,33 +183,65 @@ main.wrap #demande,main.wrap #lc-payment-info{background:rgba(246,242,233,.70)!i
 <section aria-labelledby="salon-title" class="intro">
 <div class="lc-salon-heading"><span class="lc-salon-eyebrow">LA COFU</span><h1 data-pro-en="Private viewing" data-pro-fr="Salon privé" id="salon-title">Salon privé</h1><span aria-hidden="true" class="lc-salon-rule"></span><p data-pro-en="Discover our pieces in a different way." data-pro-fr="Découvrez nos pièces autrement.">Découvrez nos pièces autrement.</p></div>
 <div class="actions">
-<span class="lc-google-booking" data-booking-fr="Prendre rendez-vous" data-booking-en="Book an appointment"><a class="button" data-lc-booking="1" data-pro-en="Book a visit" data-pro-fr="Prendre rendez-vous" href="https://calendar.app.google/BzzuhV6Nur7Ga5Wu6" rel="noopener noreferrer" target="_blank">Prendre rendez-vous</a><script>
+<span class="lc-google-booking" data-booking-fr="Prendre rendez-vous" data-booking-en="Book an appointment">
+<button class="button lc-booking-cta" id="lc-booking-cta" type="button">Prendre rendez-vous</button>
+<span class="lc-google-mount" id="lc-google-mount" aria-hidden="true"></span>
+<script>
 (function() {
-  var target = document.currentScript;
-  var slot = target.parentElement;
-  var fallback = slot.querySelector('a[data-lc-booking]');
-  function label() { return document.documentElement.lang.toLowerCase().startsWith('en') ? slot.dataset.bookingEn : slot.dataset.bookingFr; }
-  window.addEventListener('load', function() {
-    if (!window.calendar || !calendar.schedulingButton) return;
-    var observer = new MutationObserver(sync);
-    function sync() {
-      var button = slot.querySelector('button');
-      if (!button) return;
-      fallback.hidden = true;
-      if (button.textContent !== label()) button.textContent = label();
-      button.setAttribute('aria-label', label());
-    }
-    observer.observe(slot, {childList:true,subtree:true});
-    new MutationObserver(sync).observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
+  var slot = document.currentScript.parentElement;
+  var mount = slot.querySelector('#lc-google-mount');
+  var cta = slot.querySelector('#lc-booking-cta');
+  var started = false;
+  function label() {
+    return document.documentElement.lang.toLowerCase().startsWith('en')
+      ? slot.dataset.bookingEn : slot.dataset.bookingFr;
+  }
+  function syncLabel() {
+    cta.textContent = label();
+    cta.setAttribute('aria-label', label());
+  }
+  function bindGoogleButton() {
+    var googleButton = mount.querySelector('button');
+    if (!googleButton || googleButton.dataset.lcBound === '1') return;
+    googleButton.dataset.lcBound = '1';
+    googleButton.textContent = label();
+    googleButton.setAttribute('aria-label', label());
+    cta.addEventListener('click', function() {
+      googleButton.click();
+    });
+  }
+  function start() {
+    if (started || !window.calendar || !window.calendar.schedulingButton) return;
+    started = true;
+    var observer = new MutationObserver(bindGoogleButton);
+    observer.observe(mount, {childList:true, subtree:true});
     try {
-      calendar.schedulingButton.load({url: 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1-pk-7il06BjNI9YEP9WTUezCW9rFiuQxFNm0iXVlTttjhrvTyKImFVsvndzkcO5KL47PPOLHz?gv=true', color: '#30465c', label: label(), target: target});
-      sync();
-    } catch(error) { observer.disconnect(); fallback.hidden = false; }
-  });
+      window.calendar.schedulingButton.load({
+        url:'https://calendar.google.com/calendar/appointments/schedules/AcZssZ1-pk-7il06BjNI9YEP9WTUezCW9rFiuQxFNm0iXVlTttjhrvTyKImFVsvndzkcO5KL47PPOLHz?gv=true',
+        color:'#30465c', label:label(), target:mount
+      });
+      bindGoogleButton();
+    } catch(error) { started = false; }
+  }
+  function waitForGoogle() {
+    if (window.calendar && window.calendar.schedulingButton) { start(); return; }
+    var loader = document.querySelector('script[src*="calendar/scheduling-button-script.js"]');
+    if (loader) loader.addEventListener('load', start, {once:true});
+    var attempts = 0;
+    var timer = window.setInterval(function() {
+      attempts++;
+      if (window.calendar && window.calendar.schedulingButton) {
+        window.clearInterval(timer); start();
+      } else if (attempts >= 120) window.clearInterval(timer);
+    }, 250);
+  }
+  syncLabel();
+  new MutationObserver(syncLabel).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+  waitForGoogle();
 })();
 </script></span><button aria-haspopup="dialog" class="button lc-meeting-open" data-pro-en="Join video call" data-pro-fr="Rejoindre la visio" id="lc-meeting-open" type="button">Rejoindre la visio</button>
 </div>
-<div class="lc-collection-invite"><span data-pro-en="Not explored our finds yet?" data-pro-fr="Pas encore chiné ?">Pas encore chiné ?</span><a data-pro-en="Discover our finds →" data-pro-fr="Découvrez nos trouvailles →" href="collection.html">Découvrez nos trouvailles →</a></div>
+<div class="lc-collection-invite"><span data-pro-en="Not explored our finds yet?" data-pro-fr="Pas encore chiné ?">Pas encore chiné ?</span><a data-pro-en="Browse the collection →" data-pro-fr="Parcourir la collection →" href="collection.html">Parcourir la collection →</a></div>
 </section>
 <section aria-label="Aperçu du Salon privé">
 <div id="visio-position">
