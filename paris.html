@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Cofu Paris décembre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday field guide for a few days of walking and meeting shops
+   IDEA an indigo-dyed cotton tenugui printed with a plan of Paris, hanko-red stamps for each stop
+   PICTURE a drawn plan of Paris (Seine, quarters) with numbered pins per day and the walking line
+   COLOUR indigo field, unbleached-white ground, vermilion stamp accent, one colour per day
+   TYPE Zen Kaku Gothic New for titles + Inter for text
+   LAYOUT laptop: map left 55% sticky, day list right; phone: title, map, day chips, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--ink:light-dark(#141b2b,#e9edf5);--soft:light-dark(#5a6375,#9aa6bb);--line:light-dark(#dfe3ea,#24314a);--indigo:light-dark(#1d3461,#16294d);--paper:light-dark(#f4f6fa,#132038);--red:#d9432b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Kaku Gothic New",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--indigo);color:#f3f5fa;padding:clamp(22px,3vw,40px) max(5vw,16px) 18px}
+.top h1{font-size:clamp(30px,4.6vw,48px);text-wrap:balance}
+.top p{margin:8px 0 0;max-width:62ch;color:#c9d3e8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{appearance:none;border:1.5px solid #ffffff55;background:transparent;color:#fff;border-radius:999px;padding:9px 14px;min-height:44px;font:600 14px Inter,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=true]{background:#fff;color:#14203a;border-color:#fff}
+.chip:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+<header class="top">
+  <h1>21 → 28 décembre : Paris, et Poitiers le 26</h1>
+  <p>Des concept stores, de la déco, de la seconde main et des créateurs qui pourraient décorer leur boutique avec nos pièces ou en vendre de petits lots venus directement du Kyushu. Aucune boutique japonaise, à part les rendez-vous déjà pris. Seuls les rendez-vous à heure fixe sont figés : passages en boutique, veille prix (Koji.Japon) et balades restent en option, selon le temps et l’énergie. Rythme vacances : une durée indicative sur chaque fiche, une vraie pause déjeuner chaque jour, des agréments en chemin, et les options se sautent sans regret.</p>
+  <div class="chips" id="chips" role="group" aria-label="Choisir un jour"></div>
+  <div class="lg" id="lg"></div>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;align-items:start}
+.mapbox{position:sticky;top:0;background:var(--paper);border-right:1px solid var(--line);height:min(100svh,860px)}
+.mapbox svg{width:100%;height:100%;display:block}
+.legend{position:absolute;left:10px;top:8px;font-size:13px;width:fit-content;max-width:calc(100% - 20px);color:var(--soft);background:color-mix(in srgb,var(--paper) 88%,transparent);padding:3px 8px;border-radius:6px}
+svg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.pin{cursor:pointer;transition:opacity .2s}
+svg .pin text{stroke:none;paint-order:normal}
+.pin.dim{opacity:.18}
+.pin.on circle{stroke:#fff;stroke-width:3}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;height:min(78vw,520px);border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<div class="wrap">
+  <div class="mapbox" id="mapbox">
+    <svg id="map" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Plan de Paris avec les lieux de la journée"></svg>
+    <div class="legend">Plan schématique, positions approximatives : pour y aller, bouton « Itinéraire ».</div>
+  </div>
+
+<style>
+.list{padding:clamp(20px,3vw,36px) max(4vw,16px) 48px}
+.dayhead h2{font-size:clamp(26px,3vw,34px)}
+.dayhead p{margin:6px 0 0;color:var(--soft)}
+.stops{list-style:none;margin:22px 0 0;padding:0;position:relative}
+.stops::before{content:"";position:absolute;left:19px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.stop{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;padding:0 0 22px;position:relative}
+.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 15px Inter,sans-serif;position:relative;z-index:1}
+.stop.rdv .num{border-radius:10px}
+.stop.opt .num{opacity:.7;outline:2px dashed var(--line);outline-offset:2px}
+.stop.opt h3{font-weight:600}
+.go.ig{background:#b1346f}
+.go.igs{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.leg{list-style:none;margin:-12px 0 14px 54px;font-size:13.5px;line-height:1.4;color:var(--soft);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:fit-content;max-width:calc(100% - 54px);position:relative;z-index:1}
+.leg.warn{border-color:#e08a1e;color:light-dark(#8a4b00,#f3c27a)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:#dfe6f3}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1.5px solid #fff}
+.when{font:600 13px Inter,sans-serif;color:var(--red);white-space:nowrap}
+.stop h3{font-size:19px;margin:2px 0 2px}
+.kind{color:var(--soft);font-size:14px}
+.addr{font-size:15px;margin-top:4px}
+.why{font-size:15px;margin-top:4px}
+.hours{font-size:14px;color:var(--soft);margin-top:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:center}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--indigo);color:#fff;text-decoration:none;font:600 14px Inter,sans-serif}
+.go:focus-visible,.tick input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer}
+.tick input{width:22px;height:22px;accent-color:var(--red)}
+.stop.done h3{text-decoration:line-through;text-decoration-color:var(--red)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--soft);vertical-align:2px}
+.count{margin-top:4px;font-size:14px;color:var(--soft)}
+</style>
+  <main class="list">
+    <div class="dayhead"><h2 id="dtitle"></h2><p id="dsub"></p><div class="count" id="dcount"></div></div>
+    <ol class="stops" id="stops"></ol>
+  </main>
+</div>
+
+<style>
+.tips{background:var(--indigo);color:#eef2fa;padding:clamp(26px,4vw,48px) max(5vw,16px)}
+.tips h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px 28px;max-width:1240px}
+.tg h3{font-size:17px;margin-bottom:4px;color:#fff}
+.tg p{margin:0;color:#c9d3e8;font-size:15px}
+.foot{padding:18px max(5vw,16px);font-size:13px;color:var(--soft)}
+</style>
+<section class="tips">
+  <h2>Sur place</h2>
+  <div class="tg">
+    <div><h3>Une visite, un lieu</h3><p>Entrer, regarder, se présenter simplement. « Je vous ai peut-être écrit, je passais dire bonjour. » On repart avec un nom et un contact.</p></div>
+    <div><h3>Ce qu’on montre</h3><p>Deux ou trois pièces dans le sac : une céramique, un chemin de table obi, un Obi Tee. La carte et lacofu.com/shop.html.</p></div>
+    <div><h3>Ce qu’on ne fait pas</h3><p>On ne parle ni de prix, ni de stock, ni d’entrepôt à la première visite. On propose une suite : quelques pièces en déco, un petit lot, un dépôt.</p></div>
+    <div><h3>Hôtels et transport</h3><p>21–24 : Campanile Paris 12 – Bercy Village (métro 14 Cour Saint-Émilion). 24 à 8 h : FlixBus Bercy Seine → Poitiers. Nuits du 27 et du 28 : Paris Marriott Rive Gauche, 17 boulevard Saint-Jacques, 75014 (métro 6 Saint-Jacques). 29 : CDG par Ⓜ 6 → Denfert-Rochereau, puis RER B direct (≈ 1 h).</p></div>
+    <div><h3>Illuminations</h3><p>Chaque soir, la cour Saint-Émilion (Bercy Village), au pied de l’hôtel, est décorée jusqu’au 5 janvier. Plus de 200 rues sont illuminées dans Paris jusqu’au 10 janvier : la carte est sur paris.fr.</p></div>
+    <div><h3>Avant de partir</h3><p>Les horaires viennent de nos repérages (OpenStreetMap) et peuvent changer pendant les fêtes : vérifier sur Google Maps la veille. Le lundi, beaucoup de boutiques sont fermées.</p></div>
+  </div>
+</section>
+<div class="foot">Préparé le 07/12/2026, mis à jour le 17/12/2026 (KONEPA et quartier d’Emily le 28, Merci et Makers Editions le 23, Saraghina et Le Temps Cerise le 26, concert, Liminal, Bolando Ya, PAN, Tulipe, Underline, retour du 27, Marriott Rive Gauche) à partir des rendez-vous et des repérages du dossier La Cofu France 2027. Les cases « visité » sont gardées sur cet appareil seulement.</div>
+
+<script>
+{
+const DAYS=[
+ {id:"lun-21",chip:"Lun. 21",col:"#2f5aa8",title:"Lundi 21 · Tutti Frutti, Koji.Japon, les passages couverts et concert à la Madeleine",sub:"D’abord le marché de Noël éphémère Tutti Frutti dans le Marais, le marché vintage japonais Koji.Japon juste à côté pour avoir les prix en tête avant les rendez-vous, puis la fin d’après-midi passage du Grand-Cerf et galerie Vivienne, la montgolfière illuminée du Palais-Royal (son et lumière à la tombée du jour), un dîner vers la Madeleine et, pour finir, le concert de 20 h 45 à l’église de la Madeleine. Le lundi, vérifier ce qui est ouvert.",
+  stops:[
+  {n:"Tutti Frutti · pop-up Christmas market",k:"Marché de Noël éphémère, ouvert à partir du 21/12",a:"139 rue du Temple (Marais), 75003 — adresse à confirmer",ll:[48.8648,2.3585],w:"Pop-up sans rendez-vous, juste à côté de Koji.Japon : passer seulement pour sentir le lieu et le format, puisque c’est sur la route."},
+  {n:"Koji.Japon · grand marché vintage japonais",k:"Veille prix (pas de prospection)",a:"7 rue Bailly, 75003",ll:[48.8657,2.3580],h:"Ouvert du 12/12/2026 au 14/01/2027 ; ouverture du lundi et horaires à vérifier",w:"Après Tutti Frutti, à 5 min à pied. Regarder ce qu’ils vendent et à quel prix : céramiques, laques, obi, haori, kokeshi. Noter 10 à 15 prix comparables à nos pièces fortes (photo des étiquettes si autorisé) : référence « marché France » pour le simulateur et pour les rendez-vous des 22 et 23. Ensuite, ≈ 15 min à pied jusqu’au passage du Grand-Cerf."},
+  {n:"Rickshaw",k:"Brocante, objets importés",a:"7 passage du Grand-Cerf, 75002",ll:[48.8645,2.3493],w:"Déjà de l’objet chiné d’ailleurs : petits lots de céramique possibles."},
+  {n:"Déjeuner rue Montorgueil",k:"Rue piétonne gourmande, pause déjeuner",a:"Rue Montorgueil, 75002",ll:[48.8650,2.3470],fun:1,w:"Entre le Grand-Cerf et la galerie Vivienne : Stohrer (la plus vieille pâtisserie de Paris), terrasses chauffées. L’après-midi reste ensuite libre jusqu’à la montgolfière : galerie Vivienne tranquillement, jardin du Palais-Royal, ou pause à l’hôtel."},
+  {n:"Secrets d’Intérieurs",k:"Déco vintage XXe, créateurs",a:"58 galerie Vivienne, 75002",ll:[48.8667,2.3399],w:"Mise en scène déco : laques, boîtes en bois, chemins de table."},
+  {n:"Galerie V",k:"Objets et mobilier en petite série",a:"39-41 galerie Vivienne, 75002",ll:[48.8664,2.3396],w:"Le principe de la petite série colle à nos lots."},
+  {n:"Montgolfière « L’Odyssée céleste » · Jardin du Palais-Royal",k:"Installation de Noël, son et lumière",a:"Jardin du Palais-Royal, 75001",ll:[48.8650,2.3375],fun:1,h:"Du 9/12/2026 au 3/01/2027, tous les jours 9 h–19 h 30, gratuit (inscription ou QR code sur place) ; spectacle à la tombée du jour, vers 17 h 30",w:"Montgolfière de 18 m posée sur le bassin, à 2 min de la galerie Vivienne. Son et lumière à la tombée du jour."},
+  {n:"La Magie de Noël · Jardin des Tuileries",k:"Marché de Noël, grande roue",a:"Jardin des Tuileries, place de la Concorde, 75001",ll:[48.8635,2.3275],fun:1,h:"Du 14/11/2026 au 3/01/2027",w:"À 5 min du Palais-Royal pour finir la soirée : 18 chalets d’artisans et créateurs (céramique, soie, déco), village gourmand, grande roue. Facultatif, seulement s’il reste du temps avant le dîner ; ensuite ≈ 10 min à pied jusqu’à la Madeleine."},
+  {n:"Concert · église de la Madeleine",k:"Concert, pour le plaisir",a:"Place de la Madeleine, 75008",ll:[48.8700,2.3245],rdv:"20 h 45",st:"Concert",fun:1,w:"Dîner avant dans le quartier, arriver vers 20 h 15 pour être bien placé. Retour à l’hôtel : métro 14 direct Madeleine → Cour Saint-Émilion (≈ 15 min)."}
+ ]},
+ {id:"mar-22",chip:"Mar. 22",col:"#c47f10",title:"Mardi 22 · Botzaris, Bastille, puis Saint-Germain",sub:"JC Keller à 10 h (19e), puis les rues-villages autour de Charonne et Keller, puis le 6e avec Bolando Ya vers 15 h, en finissant chez Jhin avant 18 h, un tour au marché de Noël de Notre-Dame, et dîner au Polidor à 19 h.",
+  stops:[
+  {n:"JC Keller",k:"Fabricant de produits gonflables sur mesure (depuis 1958)",a:"20 rue Botzaris, 75019",ll:[48.8777,2.3838],rdv:"10 h",st:"Confirmé",w:"Premier rendez-vous de la journée, près des Buttes-Chaumont. Partir vers 11 h : métro 7bis Botzaris → Jaurès, puis ligne 5 jusqu’à Bréguet-Sabin, et 8 min à pied jusqu’à la rue Keller (≈ 30 min au total)."},
+  {n:"Parc des Buttes-Chaumont · belvédère",k:"Parc, au bout de la rue Botzaris",a:"Parc des Buttes-Chaumont, 75019",ll:[48.8800,2.3830],fun:1,w:"Après JC Keller : monter au temple de la Sibylle pour la vue sur Paris, puis métro Buttes-Chaumont."},
+  {n:"La Maison Nad Yut",k:"Concept store art de vivre, dans la cour",a:"39 rue de Charonne, 75011",ll:[48.8534,2.3768],w:"Ambiance cour intérieure, très « village » : nos objets en déco."},
+  {n:"La Maison des Autres Modes",k:"Lieu collectif mode durable, réemploi",a:"44 rue Saint-Sabin, 75011",ll:[48.8566,2.3706],w:"Le réemploi, c’est notre histoire : obi recyclés, kofu."},
+  {n:"Déjeuner rue de Charonne",k:"Pause déjeuner",a:"Rue de Charonne / rue Keller, 75011",ll:[48.8540,2.3760],fun:1,w:"Bistrots et cafés du quartier, sans se presser : départ vers 13 h 45 pour la rue du Bac."},
+  {n:"Reflets d’Époques",k:"Antiquités",a:"Rue du Bac, 75007 (voir l’itinéraire)",ll:[48.8539949,2.3263948],h:"Mar–sam 14 h–19 h",w:"Commencer l’après-midi ici, à l’ouest, puis revenir vers Jhin."},
+  {n:"Bolando Ya",k:"Boutique japonaise, Saint-Germain-des-Prés",a:"8 rue de l’Échaudé, 75006",ll:[48.8541,2.3352],rdv:"15 h",st:"Confirmé",w:"Juste après Reflets d’Époques (rue du Bac, ouvre à 14 h) et avant les antiquaires de l’Odéon et Jhin. Apporter céramiques et un chemin de table obi."},
+  {n:"L’Atelier d’Artistes",k:"Antiquités",a:"Saint-Germain, 75006 (voir l’itinéraire)",ll:[48.8523638,2.3369108],h:"Mar–sam 14 h–19 h",w:"Antiquités accessibles, à 200 m de Jhin."},
+  {n:"Au Gré du Vent",k:"Seconde main",a:"Saint-Germain, 75006 (voir l’itinéraire)",ll:[48.8518044,2.3379323],h:"Mar–sam 11 h–19 h",w:"Seconde main : nos pièces se mêlent bien à leur sélection."},
+  {n:"Jhin",k:"Tissus japonais",a:"27 bd Saint-Germain, 75005",ll:[48.8497,2.3527],rdv:"14 h → 18 h",st:"Confirmé",w:"Passage libre entre 14 h et 18 h. Confirmation envoyée le 01/12."},
+  {n:"Marché de Noël de Notre-Dame · square René-Viviani",k:"Marché de Noël, pour le plaisir",a:"Square René-Viviani, 75005",ll:[48.8525,2.3471],fun:1,h:"Du 26/11 au 27/12/2026",w:"À 5 min de Jhin : cadeaux fabriqués en France, ambiance calme, vue sur Notre-Dame éclairée. Le marché de la place Saint-Michel est juste à côté, sur le chemin du Polidor."},
+  {n:"Cour de Rohan & cour du Commerce-Saint-André",k:"Passages pavés du XVIIIe, sur le chemin du Polidor",a:"Cour du Commerce-Saint-André, 75006",ll:[48.8530,2.3392],fun:1,w:"Le Procope, la cour de Rohan cachée : un quart d’heure de flânerie juste avant le dîner."},
+  {n:"Polidor · dîner",k:"Bouillon historique, pour le plaisir",a:"41 rue Monsieur-le-Prince, 75006",ll:[48.8505,2.3398],rdv:"19 h",st:"Dîner",fun:1,w:"Fin de journée. Depuis Jhin : ≈ 10 min à pied par la rue des Écoles."}
+ ]},
+ {id:"mer-23",chip:"Mer. 23",col:"#1f7a80",title:"Mercredi 23 · Boutik Broc, Himitsu, Kiff & Marais",sub:"La Boutik Broc à 10 h (11e), le Viaduc des Arts si le temps le permet, la brocante Tulipe (rue Léon-Frot), Himitsu à 14 h dans le 20e, en option Merci vers 15 h 15 (déco, céramiques, Obi Tees) et Makers Editions vers 16 h (Obi Tees), rendez-vous à vérifier, puis Kiff & Marais à 17 h dans le 3e, et le 59 Rivoli pour finir (ouvert jusqu’à 20 h), avant une soirée tranquille la veille du bus. Montgolfière du Palais-Royal possible ce jour-là en secours, en quittant Kiff & Marais vers 18 h 15.",
+  stops:[
+  {n:"La Boutik Broc · Anissa",k:"Brocante déco de seconde main",a:"15 rue Keller, 75011 · 01 42 23 52 92",ll:[48.8557,2.3769],rdv:"10 h (avant l’ouverture)",st:"Confirmé",w:"Rendez-vous confirmé par Anissa le 11/12. Plus d’une heure au calme avant l’ouverture de 11 h 30 ; départ au plus tard 13 h 15 pour Himitsu. Apporter céramiques et un chemin de table obi. laboutikbroc.fr"},
+  {n:"Ithemba",k:"Concept store design et artisanat éthique",a:"67 avenue Daumesnil, 75012 (Viaduc des Arts)",ll:[48.8462,2.3772],w:"Artisanat avec une histoire : exactement notre récit Kyushu."},
+  {n:"Promenade plantée · Coulée verte",k:"Jardin suspendu au-dessus du Viaduc des Arts",a:"Escalier près du 67 av. Daumesnil, 75012",ll:[48.8472,2.3755],fun:1,w:"Juste au-dessus d’Ithemba : un petit tour sur l’ancien viaduc, puis redescendre vers Ledru-Rollin."},
+  {n:"Tulipe",k:"Brocante vintage : mobilier, déco, luminaires, petits objets",a:"55 rue Léon-Frot, 75011 · tulipebrocante.com · @tulipebrocante",ll:[48.8563,2.3858],h:"Mar.–dim. 12 h–19 h 30 (dim. dès 14 h)",w:"Ouvre à 12 h : y passer entre 12 h 15 et 13 h 30, sur le chemin d’Himitsu. Mélange d’époques et de styles, arrivages quotidiens, pas de japonais en vue : nos laques et céramiques comme petits objets déco. Ils font aussi du sourcing pour shootings et événements, et louent la boutique : piste pour un pop-up."},
+  {n:"Himitsu",k:"Concept store",a:"79 rue Pelleport, 75020",ll:[48.8708,2.4027],rdv:"14 h",st:"Confirmé",w:"Rendez-vous confirmé à 14 h. Ouvert mar.–sam. 10 h–19 h 30. Prévoir le trajet depuis Faidherbe (métro ligne 3 ou 11)."},
+  {n:"Merci (option) · déco, céramiques, Obi Tees",k:"Concept store : mode, maison, objets",a:"111 boulevard Beaumarchais, 75003 · @merciparis",ll:[48.8607,2.3669],h:"En semaine, dès 10 h 30 et jusqu’à 19 h 30",w:"Une demi-heure. À montrer : une céramique, un chemin de table obi et un Obi Tee. Repérer les rayons maison et mode, et demander le contact de l’acheteur. Si Himitsu se prolonge, c’est l’étape à sauter."},
+  {n:"Rue de Bretagne & marché des Enfants-Rouges",k:"Le plus vieux marché couvert de Paris",a:"39 rue de Bretagne, 75003",ll:[48.8627,2.3618],fun:1,w:"Entre Merci et Makers : un thé ou une bouchée au marché."},
+  {n:"Makers Editions (option) · Obi Tees",k:"Concept store : mode homme, céramique, artisanat",a:"4 rue Pastourelle, 75003 · @makerseditions · contact@makers-editions.com",ll:[48.8628,2.3612],h:"Mar.–dim. 11 h–19 h, fermé le lundi",w:"Une demi-heure. À montrer : les Obi Tees. C’est la priorité du créneau. Pas de réponse à l’e-mail : passer sans rendez-vous vers 16 h, c’est sur la route de Kiff & Marais."},
+  {n:"Kiff & Marais",k:"Collectif de pop-ups",a:"17 rue des Gravilliers, 75003",ll:[48.8640,2.3547],rdv:"17 h",st:"Confirmé par Steve",w:"Rencontre et visite de l’espace avec Steve. Adresse confirmée : 17 rue des Gravilliers."},
+  {n:"59 Rivoli",k:"Immeuble d’ateliers d’artistes sur six étages, entrée libre",a:"59 rue de Rivoli, 75001 (métro Châtelet)",ll:[48.8594,2.3459],fun:1,h:"Mar.–dim. 13 h–20 h, fermé le lundi",w:"Après Kiff & Marais, ≈ 12 min à pied. Escalier et murs peints, ateliers ouverts : pour le plaisir et pour les idées de mise en scène. Ensuite, retour à l’hôtel par la ligne 14 depuis Châtelet."}
+ ]},
+ {id:"jeu-24",chip:"Jeu. 24 · départ",col:"#555b66",title:"Jeudi 24 · départ pour Poitiers",sub:"FlixBus à 8 h depuis la gare routière Bercy Seine, à 10 min à pied de l’hôtel. Partir de l’hôtel vers 7 h 30.",
+  stops:[
+  {n:"Campanile Paris 12 · Bercy Village",k:"Hôtel, nuits du 21 au 24",a:"17 rue Baron-Le-Roy, 75012 · métro 14 Cour Saint-Émilion",ll:[48.8335,2.3858],w:"Check-out tôt. La cour Saint-Émilion décorée est au pied de l’hôtel."},
+  {n:"FlixBus · gare routière Paris Bercy Seine",k:"Bus Paris → Poitiers",a:"48 bis quai de Bercy, 75012",ll:[48.8382,2.3802],rdv:"8 h",st:"Billet pris",w:"Arriver 15 min avant. Garder le billet sur le téléphone."}
+ ]},
+ {id:"sam-26",chip:"Sam. 26 · Poitiers",col:"#7b3f78",city:"poitiers",title:"Samedi 26 · Poitiers",sub:"Du 24 au 27, pas de Paris : si tu passes la journée à Poitiers, tout se fait à pied entre la Grand’Rue et la rue de la Cathédrale. Saraghina et Le Temps Cerise : seulement pour relever les prix. Horaires du samedi relevés le 03/12, à revérifier pour le lendemain de Noël.",
+  stops:[
+  {n:"Galerie Grand Pré",k:"Mobilier design et arts décoratifs vintage 1950-1980",a:"24-26 rue Gaston Hulin, 86000 Poitiers",ll:[46.5858,0.3378],h:"Sam. 11 h–19 h selon l’annuaire (14 h–19 h selon Instagram) ; ouverture du 26/12 non confirmée",w:"Marchand qui chine et met en scène : nos céramiques et objets en complément. Piste dépôt plutôt qu’achat. Une brocante de Noël est aussi signalée au 118 rue du Faubourg du Pont-Neuf."},
+  {n:"Marché de Noël · place Leclerc",k:"Pour le plaisir, pas de prospection",a:"Place du Maréchal-Leclerc (hôtel de ville), 86000 Poitiers",ll:[46.5808,0.3408],fun:1,h:"Les années précédentes : jusqu’au 31/12, le samedi jusqu’à 20 h. Dates 2026 non confirmées",w:"Une quarantaine de chalets, surtout gourmands, avec la grande roue. Une pause entre la galerie et la Grand’Rue."},
+  {n:"Saraghina",k:"Veille prix (pas de prospection) · boutique associative de créatrices",a:"Centre-ville, 86000 Poitiers — adresse à confirmer",ll:[46.5818,0.3430],h:"Décembre : tous les jours 10 h–19 h selon l’agenda Flûte! ; ouverture du 26/12 non confirmée",w:"A déjà vendu des créations artisanales du Japon et de Corée. Regarder les prix et voir s’il reste du japonais en rayon. Trouver l’adresse avant d’y aller : le point sur le plan est provisoire."},
+  {n:"Le Temps Cerise",k:"Veille prix (pas de prospection) · concept store, objets du Japon",a:"154 Grand’Rue, 86000 Poitiers",ll:[46.5814,0.3450],h:"Horaires non trouvés ; vérifier que la boutique est toujours ouverte",w:"Tissu, papier et objets du Japon, thé de Taïwan : concurrent direct. Noter 5 à 10 prix comparables aux nôtres, comme chez Koji.Japon à Paris."},
+  {n:"Le Chat Noir Vintage",k:"Friperie-brocante années 50-90",a:"167 Grand’Rue, 86000 Poitiers",ll:[46.5812,0.3455],h:"Sam. 14 h–19 h",w:"À voir en passant : vintage et brocante, pas de site."},
+  {n:"Aux moutons qui courent",k:"Mercerie créative : tissus, laines, broderie, ateliers",a:"175 Grand’Rue, 86000 Poitiers",ll:[46.5810,0.3459],h:"Sam. 10 h–19 h",w:"Public de couturières : coupons de kimono, rouleaux, chemins de table obi. Contact : auxmoutonsquicourent@gmail.com"},
+  {n:"Huit Six",k:"Friperie de seconde main",a:"179 Grand’Rue, 86000 Poitiers",ll:[46.5809,0.3462],w:"À voir en passant, juste à côté."},
+  {n:"I.D Contemporaine",k:"Déco, pièces uniques",a:"191 Grand’Rue, 86000 Poitiers",ll:[46.5806,0.3468],h:"Sam. 10 h 30–19 h",w:"Bon univers déco ; pas de site ni d’e-mail : se présenter sur place."},
+  {n:"L’Atelier d’Olympe (Olympe & Yoyo)",k:"Créatrice, boutique-atelier mode et tissus",a:"68 rue de la Cathédrale, 86000 Poitiers",ll:[46.5799,0.3482],h:"Sam. 10 h–13 h et 14 h–18 h",w:"Vend ses vêtements, des étoles et beaucoup de tissus, accueille d’autres créateurs : étoles, haori, Obi Tees, tissus vintage."}
+ ]},
+ {id:"dim-27",chip:"Dim. 27 · retour",col:"#555b66",title:"Dimanche 27 · retour de Poitiers",sub:"FlixBus Poitiers → Paris Bercy Seine, arrivée vers 17 h 30. Puis ligne 6 directe jusqu’au Marriott Rive Gauche.",
+  stops:[
+  {n:"FlixBus · arrivée Paris Bercy Seine",k:"Bus Poitiers → Paris",a:"Gare routière Bercy Seine, 75012",ll:[48.8382,2.3802],rdv:"arrivée ≈ 17 h 30",st:"Billet pris",w:"Les retards sont fréquents en période de fêtes : ne rien caler de fixe avant 19 h."},
+  {n:"Paris Marriott Rive Gauche",k:"Hôtel, nuits du 27 et du 28 (départ le 29 pour CDG)",a:"17 boulevard Saint-Jacques, 75014 · métro 6 Saint-Jacques",ll:[48.8331,2.3373],w:"Check-in. Soirée libre."}
+ ]},
+ {id:"lun-28",chip:"Lun. 28",col:"#8a6d3b",title:"Lundi 28 · Saint-Ouen, Montmartre, puis KONEPA au Panthéon",sub:"Antic YF en fin de matinée, un tour des marchés de brocante générale, puis on redescend à pied vers Montmartre et la rue des Martyrs, avec un repérage du pop-up Nestore au n° 38, puis passage chez Liminal Paris dans le 3e (vers 16 h 45, les appeler 2–3 jours avant ; repartir vers 17 h 15), le quartier d’Emily in Paris et KONEPA Panthéon vers 18 h 15. Underline Paris seulement s’il reste du temps. Nuit au Marriott Rive Gauche. Le lundi, beaucoup de boutiques ferment : vérifier la veille.",
+  stops:[
+  {n:"Antic YF · M. Escurat",k:"Antiquaire, objets d’Asie",a:"Marché Paul Bert, allée 1, stand 21, Saint-Ouen",ll:[48.9008,2.3434],rdv:"vers 11 h",st:"Accepté, heure à fixer",w:"Rappeler le 26/12 (deux jours avant) pour confirmer l’heure. S’il confirme : y aller, c’est le seul vrai rendez-vous de la matinée. Sinon : sauter Saint-Ouen (beaucoup de stands fermés le lundi) et commencer vers 14 h à Montmartre."},
+  {n:"Marché Vernaison",k:"Brocante, petits stands, mercerie ancienne",a:"99 rue des Rosiers, Saint-Ouen",ll:[48.9002,2.3449],w:"Le marché le plus « bric-à-brac » : repérer des stands déco généralistes."},
+  {n:"Marché Paul Bert Serpette",k:"Déco XXe, design, curiosités",a:"96 rue des Rosiers, Saint-Ouen",ll:[48.9016,2.3426],w:"Marchands de déco qui mettent en scène : nos laques et céramiques."},
+  {n:"Déjeuner aux Puces",k:"Pause déjeuner",a:"Rue des Rosiers, Saint-Ouen",ll:[48.9010,2.3440],fun:1,w:"Un bistrot des Puces (vérifier lesquels ouvrent le lundi), vers 12 h 45–13 h 45, sans se presser."},
+  {n:"AU/76",k:"Concept store déco, showroom",a:"76 rue Duhesme, 75018",ll:[48.8934,2.3420],w:"Sur le chemin depuis Saint-Ouen : objets en mise en scène."},
+  {n:"Rose Durantin",k:"Créatrices : mode, bijoux, arts de la table",a:"30 rue Durantin, 75018",ll:[48.8853,2.3362],w:"Arts de la table : bols, coupelles, chemins de table."},
+  {n:"Place des Abbesses & mur des Je t’aime",k:"Montmartre village, sur le chemin",a:"Square Jehan-Rictus, place des Abbesses, 75018",ll:[48.8845,2.3385],fun:1,w:"Petite flânerie entre Rose Durantin et Spree, en attendant l’ouverture de Spree vers 15 h."},
+  {n:"Spree",k:"Mode créateurs, design vintage, galerie",a:"16 rue La Vieuville, 75018",ll:[48.8843,2.3386],w:"Mélange de vintage et de création : nos pièces y ont leur place."},
+  {n:"Pop-up Nestore · 38 rue des Martyrs",k:"Boutique éphémère à louer (repérage pour mars)",a:"38 rue des Martyrs, 75009",ll:[48.8799,2.3394],w:"Proposé par Eugénie Legoy (Nestore) : 26 m², du 2 au 8 mars, 2 500 € HT la semaine + ménage 75 € HT + capteurs 30 € HT/semaine. Voir la façade, le passage et les voisins (Pierre Hermé, Jimmy Fairly, Hôtel Amour)."},
+  {n:"HOY Paris",k:"Hôtel-concept store : déco, céramique, fleurs",a:"68 rue des Martyrs, 75009",ll:[48.8817,2.3398],w:"Boutique céramique et déco : très proche de notre univers. Ensuite, ≈ 25 min en métro jusqu’à Arts-et-Métiers ou Rambuteau pour Liminal Paris."},
+  {n:"Liminal Paris",k:"Concept store : archives vintage, bijoux, objets choisis, curiosités",a:"32 rue de Montmorency, 75003 · contact@liminalparis.fr",ll:[48.8636,2.3545],rdv:"vers 16 h 45 (heure approximative)",st:"Appeler 2–3 jours avant (25–26/12)",w:"Les appeler 2 ou 3 jours avant (le 25 ou le 26) pour leur donner une heure approximative : vers 16 h 45. Repartir vers 17 h 15 pour KONEPA. Univers vintage et curiosités : nos laques, céramiques et chemins de table obi s’y prêtent bien. Confirmer l’heure par Instagram (@liminalparis) ou par mail."},
+  {n:"Quartier d’Emily in Paris",k:"Balade, pour le plaisir",a:"Place de l’Estrapade, 75005 (RER B Luxembourg)",ll:[48.8452,2.3457],fun:1,h:"Accès libre",w:"Vers 17 h 45, une petite demi-heure. L’immeuble d’Emily est au 1 place de l’Estrapade ; la boulangerie et le restaurant de la série sont rue des Fossés-Saint-Jacques, la rue de KONEPA. Il fera nuit, avec le Panthéon éclairé à 3 min."},
+  {n:"KONEPA Panthéon · Obi Tees",k:"Concept store de jeunes créateurs, mode éthique",a:"7 rue des Fossés Saint-Jacques, 75005 · @konepa_store",ll:[48.8459,2.3438],rdv:"vers 18 h 15",st:"Confirmé par Mélissandre",h:"Lun.–sam. 10 h 30–19 h 30",w:"Rendez-vous avec Mélissandre, après la visio du vendredi 18. À montrer : les Obi Tees, dont un noir et un manches longues."},
+  {n:"Underline Paris (option)",k:"Visite perso",a:"372 rue de Vaugirard, 75015 · métro Convention",ll:[48.8376,2.2986],w:"Arrivée vers 19 h 30 au plus tôt après KONEPA : à garder seulement si c’est encore ouvert. Ouverture du lundi et horaires à vérifier."}
+ ]}
+];
+const CAT={pro:{k:'pro',l:'Rendez-vous La Cofu',c:'#d9432b'},tbc:{k:'tbc',l:'À confirmer / sans heure',c:'#e08a1e'},cofu:{k:'cofu',l:'Visite La Cofu en option',c:'#2f6fb5'},perso:{k:'perso',l:'Perso à heure fixe',c:'#7b4bb3'},walk:{k:'walk',l:'Visite perso en option',c:'#2e8b57'},tour:{k:'tour',l:'Agrément en chemin (option)',c:'#c9971c'}};
+const KP=[['JC Keller','pro'],['Jhin','pro'],['La Boutik Broc','pro'],['Himitsu','pro'],['Kiff','pro'],['Tutti Frutti','cofu'],['Antic YF','tbc'],['Liminal','tbc'],['Bolando','pro'],['KONEPA','pro'],['Quartier d’Emily','tour'],['Merci','cofu'],['Makers Editions','cofu'],['Montgolfi','tour'],['Concert','perso'],['Polidor','perso'],['Patinoire','perso'],['FlixBus','perso'],['Campanile','perso'],['Paris Marriott','perso'],['La Magie de Noël','tour'],['Marché de Noël','tour'],['59 Rivoli','walk'],['Underline','walk'],['Déjeuner','tour'],['Parc des Buttes','tour'],['Cour de Rohan','tour'],['Promenade plantée','tour'],['Rue de Bretagne','tour'],['Place des Abbesses','tour']];
+const CT=[['JC Keller','Sébastien Keller'],['Jhin','Jhin · passage entre 14 h et 18 h, confirmé le 01/12'],['La Boutik Broc','Anissa · 01 42 23 52 92 · laboutikbroc.fr'],['Himitsu','Marine'],['Kiff','Steve · galerie : 06 72 04 47 57'],['Bolando','Xavier Beaulande et Natsumi Beaulande Sakata · Instagram @bolando_ya'],['KONEPA','Mélissandre · Instagram @konepa_store'],['Liminal','contact@liminalparis.fr · Instagram @liminalparis'],['Antic YF','Jean-Michel Escurat · 06 08 64 95 76 · yacht.fishing@antic-yf.fr'],['Tutti Frutti','Pas de rendez-vous, passage libre'],['Makers Editions','contact@makers-editions.com · Instagram @makerseditions'],['Merci','Instagram @merciparis'],['PAN Paris','Milena et Guillaume · boutiquepanparis.com'],['Tulipe','tulipebrocante.com · Instagram @tulipebrocante'],['Pop-up Nestore','Eugénie Legoy (Nestore)']];
+const HRS=[['Koji','✅ Tous les jours 11 h–19 h (24/12 jusqu’à 15 h)'],['Tutti Frutti','❓ Ouvre le 21/12, horaires non trouvés'],['Rickshaw','❓ Passage ouvert lun.–sam. 8 h 30–20 h ; horaires de la boutique le lundi non trouvés'],['Secrets','❓ Galerie Vivienne ouverte tous les jours ; horaires de la boutique le lundi non trouvés'],['Galerie V','❓ Galerie Vivienne ouverte tous les jours ; horaires de la boutique le lundi non trouvés'],['Montgolfi','✅ Tous les jours 9 h–19 h, spectacle vers 17 h 30'],['La Magie','✅ Marché de Noël jusqu’au 3/01'],['Concert','✅ Concert à 20 h 45'],['JC Keller','✅ Rendez-vous à 10 h'],['La Maison Nad','❓ Horaires non trouvés'],['La Maison des Autres','✅ Ouvert tous les jours selon la presse, horaires précis non trouvés'],['Reflets','✅ Mar.–sam. 14 h–19 h'],['Bolando','✅ Rendez-vous à 15 h'],['L’Atelier d’Artistes','✅ Mar.–sam. 14 h–19 h'],['Au Gré','✅ Mar.–sam. 11 h–19 h'],['Jhin','✅ Rendez-vous, passage libre 14 h–18 h'],['Marché de Noël de Notre','✅ Jusqu’au 27/12'],['Polidor','✅ Ouvert le soir, réserver'],['La Boutik','✅ Rendez-vous à 10 h, avant l’ouverture de 11 h 30'],['Ithemba','❓ Horaires non trouvés'],['Tulipe','✅ Mar.–dim. 12 h–19 h 30'],['Himitsu','✅ Rendez-vous à 14 h (boutique mar.–sam. 10 h–19 h 30)'],['Merci','✅ En semaine 10 h 30–19 h 30'],['Makers','✅ Mar.–dim. 11 h–19 h'],['Kiff','✅ Mar.–dim. 10 h–18 h, rendez-vous à 17 h'],['59 Rivoli','✅ Mar.–dim. 13 h–20 h'],['Antic YF','⚠ Puces le lundi 11 h–17 h, activité réduite ; rendez-vous vers 11 h'],['Marché Vernaison','⚠ Lundi 11 h–17 h, beaucoup de stands fermés'],['Marché Paul Bert','⚠ Lundi 11 h–17 h, beaucoup de stands fermés'],['AU/76','❓ Horaires non trouvés, le lundi est risqué'],['Rose Durantin','❓ Horaires non trouvés, le lundi est risqué'],['Spree','⚠ Le lundi seulement l’après-midi (dès 14 h ou 15 h selon les sources) : y passer après 15 h'],['Pop-up Nestore','✅ Repérage de la façade, pas besoin que ce soit ouvert'],['HOY','✅ Hôtel, restaurant et fleuriste ouverts tous les jours'],['Liminal','❓ Horaires du lundi non trouvés : à confirmer lors de l’appel du 26/12'],['Quartier','✅ Accès libre'],['KONEPA','✅ Lun.–sam. 10 h 30–19 h 30, rendez-vous vers 18 h 15'],['Underline','❓ Centre d’art ; horaires du lundi soir non trouvés']];
+const IG=[['Koji','koji.japon'],['Bolando','bolando_ya'],['KONEPA','konepa_store'],['Liminal','liminalparis'],['Makers','makerseditions'],['Merci','merciparis'],['Tulipe','tulipebrocante']];
+const igLink=s=>{const k=catOf(s).k;if(k==='perso'||k==='tour')return '';for(const [p,h] of IG)if(s.n.startsWith(p))return `<a class="go ig" href="https://www.instagram.com/${h}/" target="_blank" rel="noopener">Instagram @${h}</a>`;const nm=s.n.split(' · ')[0].replace(/ \(option\)/,'');const city=s.a.includes('Poitiers')?'Poitiers':'Paris';return `<a class="go igs" href="https://www.google.com/search?q=${encodeURIComponent(nm+' '+city+' instagram')}" target="_blank" rel="noopener">Chercher leur Instagram</a>`};
+const DUR=[['Tutti Frutti','20 min'],['Koji','45 min'],['Rickshaw','15 min'],['Déjeuner','45 min à 1 h'],['Secrets','15 min'],['Galerie V','15 min'],['Montgolfi','30 min'],['La Magie','30 min'],['Concert','≈ 1 h 30'],['JC Keller','1 h'],['Parc des Buttes','20 à 30 min'],['La Maison Nad','20 min'],['La Maison des Autres','20 min'],['Reflets','20 min'],['Bolando','1 h'],['L’Atelier d’Artistes','15 min'],['Au Gré','15 min'],['Jhin','45 min'],['Marché de Noël de Notre','30 min'],['Cour de Rohan','15 min'],['Polidor','1 h 30'],['La Boutik','1 h 15'],['Ithemba','20 min'],['Promenade plantée','20 min'],['Tulipe','30 min'],['Himitsu','1 h'],['Merci','30 min'],['Rue de Bretagne','20 min'],['Makers','20 min'],['Kiff','1 h'],['59 Rivoli','45 min'],['Antic YF','45 min'],['Marché Vernaison','30 min'],['Marché Paul Bert','30 min'],['AU/76','15 min'],['Rose Durantin','15 min'],['Place des Abbesses','15 min'],['Spree','20 min'],['Pop-up Nestore','10 min'],['HOY','15 min'],['Liminal','30 min'],['Quartier','20 min'],['KONEPA','45 min à 1 h'],['Underline','45 min']];
+const durOf=s=>{for(const [p,c] of DUR)if(s.n.startsWith(p))return c;return ''};
+const LEGS2={
+'lun-21':['Depuis l’hôtel : Ⓜ 14 → Châtelet, Ⓜ 11 → Arts-et-Métiers, 🚶 5 min (≈ 25 min) · partir vers 10 h 30','🚶 5 min','🚶 15 min (rue Réaumur, rue Saint-Denis)','🚶 3 min · déjeuner vers 12 h 30','🚶 15 min par la place des Victoires · après-midi libre','🚶 1 min','🚶 3 min · spectacle vers 17 h 30','🚶 8 min par la rue de Rivoli (facultatif)','🚶 12 min par la rue Royale, dîner en route · arriver vers 20 h 15'],
+'mar-22':['Depuis l’hôtel : Ⓜ 14 → Châtelet, Ⓜ 11 → Pyrénées, 🚶 8 min (≈ 40 min) · partir vers 9 h 15','🚶 3 min · après le rendez-vous, vers 11 h','Ⓜ 7bis Buttes-Chaumont → Jaurès, Ⓜ 5 → Bréguet-Sabin, 🚶 10 min (≈ 35 min) · partir vers 11 h 30','🚶 10 min','🚶 5 min · vers 13 h','🚶 5 min jusqu’à Bastille, Ⓜ 1 → Concorde, Ⓜ 12 → Rue du Bac, 🚶 3 min (≈ 30 min) · partir vers 13 h 45','🚶 12 min par le boulevard Saint-Germain · rendez-vous à 15 h','🚶 4 min','🚶 2 min','🚶 15 min par le boulevard Saint-Germain · vers 16 h 50','🚶 6 min','🚶 10 min par la rue Saint-André-des-Arts','🚶 5 min · dîner à 19 h'],
+'mer-23':['Depuis l’hôtel : Ⓜ 14 → Gare de Lyon, Ⓜ 1 → Bastille, 🚶 10 min (≈ 25 min) · partir vers 9 h 30','🚶 15 min par Bastille et l’avenue Daumesnil · vers 11 h 30','🚶 2 min, escalier juste à côté','Ⓜ 8 Ledru-Rollin → Faidherbe-Chaligny, 🚶 10 min (≈ 20 min) · vers 12 h 30','⚠ ≈ 25 min : 🚶 10 min jusqu’à Père-Lachaise, Ⓜ 3 → Gambetta, 🚶 5 min · déjeuner rapide avant, partir vers 13 h 30','Ⓜ 3 Gambetta → République, Ⓜ 8 → Saint-Sébastien–Froissart, 🚶 3 min (≈ 25 min) · partir vers 15 h','🚶 8 min','🚶 5 min','🚶 10 min · rendez-vous à 17 h','🚶 12 min · ferme à 20 h'],
+'lun-28':['Depuis le Marriott Rive Gauche : Ⓜ 6 Saint-Jacques → Denfert-Rochereau, Ⓜ 4 → Porte de Clignancourt, 🚶 10 min (≈ 45 min) · partir vers 10 h','🚶 2 min','🚶 2 min','🚶 2 min','🚶 18 min · option, à sauter si en retard','🚶 15 min','🚶 3 min','🚶 2 min · après 15 h','🚶 10 min en descendant la rue des Martyrs','🚶 3 min','Ⓜ 2 Pigalle → Belleville, Ⓜ 11 → Arts-et-Métiers, 🚶 4 min (≈ 30 min) · partir vers 16 h 10','🚶 10 min jusqu’à Châtelet–Les Halles, RER B → Luxembourg, 🚶 6 min (≈ 30 min) · partir vers 17 h 15','🚶 2 min','Option : RER B Luxembourg → Denfert-Rochereau, Ⓜ 6 → Pasteur, Ⓜ 12 → Convention, 🚶 8 min (≈ 40 min)']};
+const hOf=s=>{for(const [p,c] of HRS)if(s.n.startsWith(p))return c;return ''};
+const ctOf=s=>{for(const [p,c] of CT)if(s.n.startsWith(p))return c;return ''};
+const catOf=s=>{for(const [p,c] of KP)if(s.n.startsWith(p))return CAT[c];return CAT.cofu};
+const LEGS={
+'lun-21':['Depuis l’hôtel : Ⓜ 14 Cour Saint-Émilion → Châtelet, Ⓜ 11 → Arts-et-Métiers, 🚶 5 min (≈ 25 min)','🚶 5 min','🚶 15 min (rue Réaumur, rue Saint-Denis)','🚶 15 min par la rue Étienne-Marcel et la place des Victoires','🚶 1 min','🚶 3 min · spectacle vers 17 h 30','🚶 8 min par la rue de Rivoli (facultatif)','🚶 12 min par la rue Royale, dîner en route · arriver vers 20 h 15'],
+'mar-22':['Depuis l’hôtel : Ⓜ 14 → Châtelet, Ⓜ 11 → Pyrénées, 🚶 8 min (≈ 40 min) · partir vers 9 h 15','Ⓜ 7bis Botzaris → Jaurès, Ⓜ 5 → Bréguet-Sabin, 🚶 10 min (≈ 35 min) · partir vers 11 h','🚶 10 min · déjeuner dans le quartier','🚶 5 min jusqu’à Bastille, Ⓜ 1 → Concorde, Ⓜ 12 → Rue du Bac, 🚶 3 min (≈ 30 min) · ouvre à 14 h','🚶 12 min par le boulevard Saint-Germain · rendez-vous vers 15 h','🚶 4 min','🚶 2 min','⚠ 🚶 15 min par le boulevard Saint-Germain · arriver avant 18 h','🚶 6 min','🚶 15 min par la rue Saint-André-des-Arts · dîner à 19 h'],
+'mer-23':['Depuis l’hôtel : Ⓜ 14 → Gare de Lyon, Ⓜ 1 → Bastille, 🚶 10 min (≈ 25 min) · partir vers 9 h 30','🚶 15 min par Bastille et l’avenue Daumesnil','Ⓜ 8 Ledru-Rollin → Faidherbe-Chaligny, 🚶 10 min (≈ 20 min)','⚠ ≈ 25 min : 🚶 10 min jusqu’à Père-Lachaise, Ⓜ 3 → Gambetta, 🚶 5 min · partir vers 13 h 30','⚠ Ⓜ 3 Gambetta → République, Ⓜ 8 → Saint-Sébastien–Froissart, 🚶 3 min (≈ 25 min) · partir vers 14 h 50','🚶 10 min par la rue de Bretagne · partir vers 15 h 45','🚶 10 min · rendez-vous à 17 h','🚶 12 min · ferme à 20 h'],
+'jeu-24':['','🚶 15 min par le parc de Bercy · partir vers 7 h 30'],
+'sam-26':['','🚶 8 min','🚶 trajet à préciser (adresse à confirmer)','🚶 à pied par le centre-ville','🚶 1 min','🚶 1 min','🚶 1 min','🚶 2 min','🚶 4 min'],
+'dim-27':['','🚶 8 min jusqu’au métro Bercy, Ⓜ 6 → Saint-Jacques direct (≈ 20 min), 🚶 3 min'],
+'lun-28':['Depuis le Marriott Rive Gauche : Ⓜ 6 Saint-Jacques → Denfert-Rochereau, Ⓜ 4 → Porte de Clignancourt, 🚶 10 min (≈ 45 min)','🚶 2 min','🚶 2 min','🚶 18 min','🚶 15 min','🚶 4 min','🚶 10 min','🚶 3 min','Ⓜ 2 Pigalle → Belleville, Ⓜ 11 → Arts-et-Métiers, 🚶 4 min (≈ 30 min)','🚶 10 min jusqu’à Châtelet–Les Halles, RER B → Luxembourg, 🚶 6 min (≈ 30 min) · partir vers 17 h 15','🚶 2 min','Option : RER B Luxembourg → Denfert-Rochereau, Ⓜ 6 → Pasteur, Ⓜ 12 → Convention, 🚶 8 min (≈ 40 min)']};
+const BACK={'lun-21':'Retour : Ⓜ 14 Madeleine → Cour Saint-Émilion, direct (≈ 15 min)','mar-22':'Retour : Ⓜ 4 Odéon → Châtelet, Ⓜ 14 → Cour Saint-Émilion (≈ 25 min)','mer-23':'Retour : 🚶 5 min jusqu’à Châtelet, Ⓜ 14 → Cour Saint-Émilion, direct (≈ 20 min) · bus à 8 h le lendemain','lun-28':'Retour au Marriott Rive Gauche depuis KONEPA : RER B Luxembourg → Denfert-Rochereau, Ⓜ 6 → Saint-Jacques (≈ 20 min) · depuis Underline : Ⓜ 12 Convention → Pasteur, Ⓜ 6 → Saint-Jacques (≈ 25 min)'};
+const legHtml=t=>t?`<li class="leg${t.startsWith('⚠')?' warn':''}">${esc(t)}</li>`:'';
+document.getElementById('lg').innerHTML=Object.values(CAT).map(c=>`<span><i style="background:${c.c}"></i>${c.l}</span>`).join('');
+const B={w:2.287,e:2.418,n:48.906,s:48.822};
+const X=lo=>(lo-B.w)/(B.e-B.w)*1000, Y=la=>(B.n-la)/(B.n-B.s)*1000;
+const seine=[[48.8205,2.4180],[48.8290,2.3990],[48.8360,2.3830],[48.8430,2.3700],[48.8490,2.3610],[48.8520,2.3540],[48.8545,2.3465],[48.8575,2.3410],[48.8600,2.3320],[48.8625,2.3240],[48.8645,2.3150],[48.8640,2.3040],[48.8600,2.2950],[48.8540,2.2870]];
+const canal=[[48.8520,2.3690],[48.8600,2.3670],[48.8690,2.3640],[48.8770,2.3690],[48.8840,2.3700]];
+const areas=[["Montmartre",48.8870,2.3400],["Batignolles",48.8865,2.3175],["Marais",48.8600,2.3610],["Bastille",48.8510,2.3745],["Saint-Germain",48.8510,2.3300],["Grands Boulevards",48.8715,2.3500],["Saint-Ouen",48.9045,2.3440],["Belleville",48.8720,2.3880],["Seine",48.8452,2.3600]];
+const svg=document.getElementById('map');
+const pathOf=pts=>pts.map((p,i)=>(i?'L':'M')+X(p[1]).toFixed(1)+' '+Y(p[0]).toFixed(1)).join(' ');
+const clain=[[46.5960,0.3530],[46.5900,0.3545],[46.5840,0.3530],[46.5790,0.3520],[46.5740,0.3505],[46.5680,0.3480]];
+const pareas=[["Centre-ville",46.5832,0.3420],["Cathédrale",46.5793,0.3497],["Grand’Rue",46.5822,0.3462],["Le Clain",46.5845,0.3560],["Poitiers",46.5870,0.3440]];
+function baseLayer(k,vb,city){
+ let b=`<rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="var(--paper)"/>`;
+ const step=90*Math.max(1,Math.round(vb[3]/1000));for(let y=Math.floor(vb[1]/step)*step;y<vb[1]+vb[3];y+=step){b+=`<line x1="${vb[0]}" y1="${y}" x2="${vb[0]+vb[2]}" y2="${y}" stroke="var(--line)" stroke-width="${k}"/>`}
+ if(city==='poitiers'){
+  b+=`<path d="${pathOf(clain)}" fill="none" stroke="color-mix(in srgb,#8fb3e0 70%,var(--paper))" stroke-width="${12*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  b+=pareas.map(a=>`<text x="${X(a[2])}" y="${Y(a[1])}" text-anchor="middle" font-size="${(18*k).toFixed(1)}" font-weight="600" fill="var(--soft)" stroke-width="${4*k}">${a[0]}</text>`).join('');
+  return b;
+ }
+ b+=`<ellipse cx="${X(2.3405)}" cy="${Y(48.8865)}" rx="70" ry="52" fill="color-mix(in srgb,var(--indigo) 9%,transparent)"/>`;
+ b+=`<path d="${pathOf(seine)}" fill="none" stroke="color-mix(in srgb,var(--indigo) 45%,var(--paper))" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>`;
+ b+=`<path d="${pathOf(seine)}" fill="none" stroke="color-mix(in srgb,#8fb3e0 70%,var(--paper))" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+ b+=`<path d="${pathOf(canal)}" fill="none" stroke="color-mix(in srgb,#8fb3e0 60%,var(--paper))" stroke-width="5" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+ b+=areas.map(a=>`<text x="${X(a[2])}" y="${Y(a[1])}" text-anchor="middle" font-size="${(20*k).toFixed(1)}" font-weight="600" fill="var(--soft)" stroke-width="${4*k}">${a[0]}</text>`).join('');
+ return b;
+}
+const store=(()=>{try{return JSON.parse(localStorage.getItem('lacofu-paris-dec')||'{}')}catch(e){return{}}})();
+const save=()=>{try{localStorage.setItem('lacofu-paris-dec',JSON.stringify(store))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const maps=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.a.includes('voir l’itinéraire')?s.ll.join(','):s.n+' '+s.a);
+document.getElementById('chips').innerHTML=DAYS.map(d=>`<button class="chip" data-d="${d.id}" aria-pressed="false"><i style="background:${d.col}"></i>${d.chip}</button>`).join('');
+let cur=DAYS[0].id;
+function draw(){
+  const d=DAYS.find(x=>x.id===cur);
+  const P=d.stops.map(s=>[X(s.ll[1]),Y(s.ll[0])]);
+  let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
+  let w=Math.max(x1-x0,140)*1.6,h=Math.max(y1-y0,140)*1.75+40;const cx=(x0+x1)/2,cy=(y0+y1)/2;
+  const bw=svg.clientWidth||600,bh=svg.clientHeight||600,ar=bw/bh;
+  if(w/h<ar)w=h*ar;else h=w/ar;
+  svg.setAttribute('viewBox',`${(cx-w/2).toFixed(1)} ${(cy-h/2-h*0.1).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  const k=Math.max(w/bw,0.12)*1.0, r=15*k;
+  const vb=[cx-w/2,cy-h/2-h*0.1,w,h];
+  let g=baseLayer(k,vb,d.city);
+  for(const o of DAYS){if(o.id===cur||o.city!==d.city)continue;for(const s of o.stops){g+=`<circle cx="${X(s.ll[1])}" cy="${Y(s.ll[0])}" r="${5*k}" fill="${o.col}" opacity=".25"/>`}}
+  const placed=[];
+  for(const p of P){let q=[p[0],p[1]],a=0,t=0;while(placed.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<r*2.1)&&t<40){a+=1.1;t++;q=[p[0]+Math.cos(a)*r*2.2*(1+t/12),p[1]+Math.sin(a)*r*2.2*(1+t/12)]}placed.push(q)}
+  g+=`<path d="${P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${d.col}" stroke-width="${3*k}" stroke-dasharray="${8*k} ${7*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
+  d.stops.forEach((s,i)=>{const [x,y]=placed[i],[ox,oy]=P[i],rd=!!s.rdv,cc=catOf(s).c;
+    if(Math.hypot(x-ox,y-oy)>1)g+=`<line x1="${ox}" y1="${oy}" x2="${x}" y2="${y}" stroke="${cc}" stroke-width="${1.5*k}"/><circle cx="${ox}" cy="${oy}" r="${2.5*k}" fill="${cc}"/>`;
+    g+=`<g class="pin" data-i="${i}" opacity="${['cofu','walk','tour'].includes(catOf(s).k)?.6:1}"><title>${esc(s.n)}</title>${rd?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="${5*k}" fill="${cc}" stroke="#fff" stroke-width="${2*k}"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${cc}" stroke="#fff" stroke-width="${2*k}"/>`}<text x="${x}" y="${y+5*k}" text-anchor="middle" font-size="${14*k}" font-weight="700" fill="#fff" stroke="none">${i+1}</text></g>`});
+  svg.innerHTML=g;
+  svg.querySelectorAll('.pin').forEach(p=>p.addEventListener('click',()=>{const el=document.getElementById('s'+p.dataset.i);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}));
+  document.getElementById('dtitle').textContent=d.title;
+  document.getElementById('dsub').textContent=d.sub;
+  const done=d.stops.filter(s=>store[d.id+'|'+s.n]).length;
+  document.getElementById('dcount').textContent=`${d.stops.length} lieux · ${d.stops.filter(s=>s.rdv).length} rendez-vous · ${done} visité${done>1?'s':''}`;
+  document.getElementById('stops').innerHTML=d.stops.map((s,i)=>{const k=d.id+'|'+s.n,ck=store[k]?'checked':'',C=catOf(s),LG=LEGS2[d.id]||LEGS[d.id]||[];
+    return legHtml(LG[i])+`<li class="stop${s.rdv?' rdv':''}${s.fun?' fun':''}${ck?' done':''}${['cofu','walk','tour'].includes(C.k)?' opt':''}" id="s${i}"><div class="num" style="background:${C.c}">${i+1}</div><div>
+    ${s.rdv?`<div class="when" style="color:${C.c}">${C.k==='perso'?'Heure fixe':'Rendez-vous'} · ${esc(s.rdv)}<span class="tag">${esc(s.st)}</span></div>`:''}
+    <h3>${esc(s.n)}<span class="tag" style="color:${C.c};border-color:${C.c}">${C.l}</span></h3><div class="kind">${esc(s.k)}</div>${durOf(s)?`<div class="hours"><b>⏱ Sur place : ${esc(durOf(s))}</b></div>`:''}<div class="addr">${esc(s.a)}</div>${ctOf(s)?`<div class="addr"><b>Contact :</b> ${esc(ctOf(s))}</div>`:''}
+    <div class="hours">${hOf(s)?esc(hOf(s)):(s.h?esc(s.h)+' (à revérifier)':'❓ Horaires à vérifier la veille')}</div>
+    <div class="why">${esc(s.w)}</div>
+    <div class="acts"><a class="go" href="${maps(s)}" target="_blank" rel="noopener">Itinéraire</a>${igLink(s)}
+    <label class="tick"><input type="checkbox" data-k="${esc(k)}" ${ck}> Visité</label></div></div></li>`}).join('')+legHtml(BACK[d.id]);
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.d===cur));
+}
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.d;try{history.replaceState(null,'','#'+cur)}catch(_){location.hash=cur}draw()});
+document.getElementById('stops').addEventListener('change',e=>{const t=e.target;if(!t.dataset.k)return;if(t.checked)store[t.dataset.k]=1;else delete store[t.dataset.k];save();draw()});
+const fromHash=()=>{const h=location.hash.slice(1);if(DAYS.some(d=>d.id===h))cur=h};
+window.addEventListener('hashchange',()=>{fromHash();draw()});
+fromHash();draw();
+const ro=new ResizeObserver(()=>draw());ro.observe(document.getElementById('mapbox'));
+}
+</script>
+</body>
+</html>
