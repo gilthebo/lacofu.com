@@ -44,9 +44,9 @@ a{color:inherit}
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;align-items:start}
-.mapbox{position:sticky;top:0;background:var(--paper);border-right:1px solid var(--line);height:min(100svh,860px)}
-.mapbox svg{width:100%;height:100%;display:block}
-.legend{position:absolute;left:10px;top:8px;font-size:13px;width:fit-content;max-width:calc(100% - 20px);color:var(--soft);background:color-mix(in srgb,var(--paper) 88%,transparent);padding:3px 8px;border-radius:6px}
+.mapbox{position:sticky;top:0;background:var(--paper);border-right:1px solid var(--line);height:760px;height:min(100vh,860px);height:min(100svh,860px);overflow:hidden}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legend{position:absolute;left:10px;bottom:8px;font-size:13px;width:fit-content;max-width:calc(100% - 20px);color:var(--soft);background:color-mix(in srgb,var(--paper) 88%,transparent);padding:3px 8px;border-radius:6px}
 svg text{font-family:Inter,sans-serif;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 .pin{cursor:pointer;transition:opacity .2s}
 svg .pin text{stroke:none;paint-order:normal}
@@ -62,7 +62,7 @@ svg .pin text{stroke:none;paint-order:normal}
 
 <style>
 .list{padding:clamp(20px,3vw,36px) max(4vw,16px) 48px}
-.dayhead h2{font-size:clamp(26px,3vw,34px)}
+.dayhead h2{font-size:clamp(24px,2.6vw,32px);overflow-wrap:anywhere}
 .dayhead p{margin:6px 0 0;color:var(--soft)}
 .stops{list-style:none;margin:22px 0 0;padding:0;position:relative}
 .stops::before{content:"";position:absolute;left:19px;top:8px;bottom:8px;width:2px;background:var(--line)}
@@ -123,12 +123,13 @@ svg .pin text{stroke:none;paint-order:normal}
 <script>
 {
 const DAYS=[
- {id:"lun-21",chip:"Lun. 21",col:"#2f5aa8",title:"Lundi 21 · Tutti Frutti, Koji.Japon, les passages couverts et concert à la Madeleine",sub:"D’abord le marché de Noël éphémère Tutti Frutti dans le Marais, le marché vintage japonais Koji.Japon juste à côté pour avoir les prix en tête avant les rendez-vous, puis la fin d’après-midi passage du Grand-Cerf et galerie Vivienne, la montgolfière illuminée du Palais-Royal (son et lumière à la tombée du jour), un dîner vers la Madeleine et, pour finir, le concert de 20 h 45 à l’église de la Madeleine. Le lundi, vérifier ce qui est ouvert.",
+ {id:"lun-21",chip:"Lun. 21",col:"#2f5aa8",title:"Lundi 21 · Tutti Frutti, Koji.Japon, les passages couverts et concert à la Madeleine",sub:"D’abord le marché de Noël éphémère Tutti Frutti dans le Marais, le marché vintage japonais Koji.Japon juste à côté pour avoir les prix en tête avant les rendez-vous, puis la fin d’après-midi passage du Grand-Cerf et galerie Vivienne, la montgolfière illuminée du Palais-Royal (son et lumière à la tombée du jour), un dîner vers la Madeleine et, pour finir, le concert de 20 h 45 à l’église de la Madeleine. Bagages déposés à l’hôtel le matin, balade, puis check-in au Campanile à 14 h et pause jusqu’à 16 h. Le lundi, vérifier ce qui est ouvert.",
   stops:[
   {n:"Tutti Frutti · pop-up Christmas market",k:"Marché de Noël éphémère, ouvert à partir du 21/12",a:"139 rue du Temple (Marais), 75003 — adresse à confirmer",ll:[48.8648,2.3585],w:"Pop-up sans rendez-vous, juste à côté de Koji.Japon : passer seulement pour sentir le lieu et le format, puisque c’est sur la route."},
   {n:"Koji.Japon · grand marché vintage japonais",k:"Veille prix (pas de prospection)",a:"7 rue Bailly, 75003",ll:[48.8657,2.3580],h:"Ouvert du 12/12/2026 au 14/01/2027 ; ouverture du lundi et horaires à vérifier",w:"Après Tutti Frutti, à 5 min à pied. Regarder ce qu’ils vendent et à quel prix : céramiques, laques, obi, haori, kokeshi. Noter 10 à 15 prix comparables à nos pièces fortes (photo des étiquettes si autorisé) : référence « marché France » pour le simulateur et pour les rendez-vous des 22 et 23. Ensuite, ≈ 15 min à pied jusqu’au passage du Grand-Cerf."},
   {n:"Rickshaw",k:"Brocante, objets importés",a:"7 passage du Grand-Cerf, 75002",ll:[48.8645,2.3493],w:"Déjà de l’objet chiné d’ailleurs : petits lots de céramique possibles."},
-  {n:"Déjeuner rue Montorgueil",k:"Rue piétonne gourmande, pause déjeuner",a:"Rue Montorgueil, 75002",ll:[48.8650,2.3470],fun:1,w:"Entre le Grand-Cerf et la galerie Vivienne : Stohrer (la plus vieille pâtisserie de Paris), terrasses chauffées. L’après-midi reste ensuite libre jusqu’à la montgolfière : galerie Vivienne tranquillement, jardin du Palais-Royal, ou pause à l’hôtel."},
+  {n:"Déjeuner rue Montorgueil",k:"Rue piétonne gourmande, pause déjeuner",a:"Rue Montorgueil, 75002",ll:[48.8650,2.3470],fun:1,w:"Entre le Grand-Cerf et la galerie Vivienne : Stohrer (la plus vieille pâtisserie de Paris), terrasses chauffées. Ensuite, retour à l’hôtel pour le check-in de 14 h."},
+  {n:"Campanile Paris 12 · check-in et pause",k:"Check-in à 14 h, repos après le vol",a:"17 rue Baron-Le-Roy, 75012 · métro 14 Cour Saint-Émilion",ll:[48.8335,2.3858],rdv:"14 h",st:"Check-in",w:"Bagages déposés le matin à la réception en arrivant de CDG. Check-in, douche et repos, puis départ vers 16 h pour la galerie Vivienne et la montgolfière."},
   {n:"Secrets d’Intérieurs",k:"Déco vintage XXe, créateurs",a:"58 galerie Vivienne, 75002",ll:[48.8667,2.3399],w:"Mise en scène déco : laques, boîtes en bois, chemins de table."},
   {n:"Galerie V",k:"Objets et mobilier en petite série",a:"39-41 galerie Vivienne, 75002",ll:[48.8664,2.3396],w:"Le principe de la petite série colle à nos lots."},
   {n:"Montgolfière « L’Odyssée céleste » · Jardin du Palais-Royal",k:"Installation de Noël, son et lumière",a:"Jardin du Palais-Royal, 75001",ll:[48.8650,2.3375],fun:1,h:"Du 9/12/2026 au 3/01/2027, tous les jours 9 h–19 h 30, gratuit (inscription ou QR code sur place) ; spectacle à la tombée du jour, vers 17 h 30",w:"Montgolfière de 18 m posée sur le bassin, à 2 min de la galerie Vivienne. Son et lumière à la tombée du jour."},
@@ -213,7 +214,7 @@ const igLink=s=>{const k=catOf(s).k;if(k==='perso'||k==='tour')return '';for(con
 const DUR=[['Tutti Frutti','20 min'],['Koji','45 min'],['Rickshaw','15 min'],['Déjeuner','45 min à 1 h'],['Secrets','15 min'],['Galerie V','15 min'],['Montgolfi','30 min'],['La Magie','30 min'],['Concert','≈ 1 h 30'],['JC Keller','1 h'],['Parc des Buttes','20 à 30 min'],['La Maison Nad','20 min'],['La Maison des Autres','20 min'],['Reflets','20 min'],['Bolando','1 h'],['L’Atelier d’Artistes','15 min'],['Au Gré','15 min'],['Jhin','45 min'],['Marché de Noël de Notre','30 min'],['Cour de Rohan','15 min'],['Polidor','1 h 30'],['La Boutik','1 h 15'],['Ithemba','20 min'],['Promenade plantée','20 min'],['Tulipe','30 min'],['Himitsu','1 h'],['Merci','30 min'],['Rue de Bretagne','20 min'],['Makers','20 min'],['Kiff','1 h'],['59 Rivoli','45 min'],['Antic YF','45 min'],['Marché Vernaison','30 min'],['Marché Paul Bert','30 min'],['AU/76','15 min'],['Rose Durantin','15 min'],['Place des Abbesses','15 min'],['Spree','20 min'],['Pop-up Nestore','10 min'],['HOY','15 min'],['Liminal','30 min'],['Quartier','20 min'],['KONEPA','45 min à 1 h'],['Underline','45 min']];
 const durOf=s=>{for(const [p,c] of DUR)if(s.n.startsWith(p))return c;return ''};
 const LEGS2={
-'lun-21':['Depuis l’hôtel : Ⓜ 14 → Châtelet, Ⓜ 11 → Arts-et-Métiers, 🚶 5 min (≈ 25 min) · partir vers 10 h 30','🚶 5 min','🚶 15 min (rue Réaumur, rue Saint-Denis)','🚶 3 min · déjeuner vers 12 h 30','🚶 15 min par la place des Victoires · après-midi libre','🚶 1 min','🚶 3 min · spectacle vers 17 h 30','🚶 8 min par la rue de Rivoli (facultatif)','🚶 12 min par la rue Royale, dîner en route · arriver vers 20 h 15'],
+'lun-21':['Depuis CDG : RER B → Châtelet, Ⓜ 14 → Cour Saint-Émilion pour déposer les bagages à l’hôtel (≈ 1 h), puis Ⓜ 14 → Châtelet, Ⓜ 11 → Arts-et-Métiers, 🚶 5 min (≈ 25 min)','🚶 5 min','🚶 15 min (rue Réaumur, rue Saint-Denis)','🚶 3 min · déjeuner vers 12 h 30','🚶 10 min jusqu’à Châtelet, Ⓜ 14 → Cour Saint-Émilion (≈ 25 min) · partir vers 13 h 30','Ⓜ 14 Cour Saint-Émilion → Pyramides, 🚶 8 min (≈ 25 min) · partir vers 16 h','🚶 1 min','🚶 3 min · spectacle vers 17 h 30','🚶 8 min par la rue de Rivoli (facultatif)','🚶 12 min par la rue Royale, dîner en route · arriver vers 20 h 15'],
 'mar-22':['Depuis l’hôtel : Ⓜ 14 → Châtelet, Ⓜ 11 → Pyrénées, 🚶 8 min (≈ 40 min) · partir vers 9 h 15','🚶 3 min · après le rendez-vous, vers 11 h','Ⓜ 7bis Buttes-Chaumont → Jaurès, Ⓜ 5 → Bréguet-Sabin, 🚶 10 min (≈ 35 min) · partir vers 11 h 30','🚶 10 min','🚶 5 min · vers 13 h','🚶 5 min jusqu’à Bastille, Ⓜ 1 → Concorde, Ⓜ 12 → Rue du Bac, 🚶 3 min (≈ 30 min) · partir vers 13 h 45','🚶 12 min par le boulevard Saint-Germain · rendez-vous à 15 h','🚶 4 min','🚶 2 min','🚶 15 min par le boulevard Saint-Germain · vers 16 h 50','🚶 6 min','🚶 10 min par la rue Saint-André-des-Arts','🚶 5 min · dîner à 19 h'],
 'mer-23':['Depuis l’hôtel : Ⓜ 14 → Gare de Lyon, Ⓜ 1 → Bastille, 🚶 10 min (≈ 25 min) · partir vers 9 h 30','🚶 15 min par Bastille et l’avenue Daumesnil · vers 11 h 30','🚶 2 min, escalier juste à côté','Ⓜ 8 Ledru-Rollin → Faidherbe-Chaligny, 🚶 10 min (≈ 20 min) · vers 12 h 30','⚠ ≈ 25 min : 🚶 10 min jusqu’à Père-Lachaise, Ⓜ 3 → Gambetta, 🚶 5 min · déjeuner rapide avant, partir vers 13 h 30','Ⓜ 3 Gambetta → République, Ⓜ 8 → Saint-Sébastien–Froissart, 🚶 3 min (≈ 25 min) · partir vers 15 h','🚶 8 min','🚶 5 min','🚶 10 min · rendez-vous à 17 h','🚶 12 min · ferme à 20 h'],
 'lun-28':['Depuis le Marriott Rive Gauche : Ⓜ 6 Saint-Jacques → Denfert-Rochereau, Ⓜ 4 → Porte de Clignancourt, 🚶 10 min (≈ 45 min) · partir vers 10 h','🚶 2 min','🚶 2 min','🚶 2 min','🚶 18 min · option, à sauter si en retard','🚶 15 min','🚶 3 min','🚶 2 min · après 15 h','🚶 10 min en descendant la rue des Martyrs','🚶 3 min','Ⓜ 2 Pigalle → Belleville, Ⓜ 11 → Arts-et-Métiers, 🚶 4 min (≈ 30 min) · partir vers 16 h 10','🚶 10 min jusqu’à Châtelet–Les Halles, RER B → Luxembourg, 🚶 6 min (≈ 30 min) · partir vers 17 h 15','🚶 2 min','Option : RER B Luxembourg → Denfert-Rochereau, Ⓜ 6 → Pasteur, Ⓜ 12 → Convention, 🚶 8 min (≈ 40 min)']};
@@ -266,10 +267,10 @@ function draw(){
   const P=d.stops.map(s=>[X(s.ll[1]),Y(s.ll[0])]);
   let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
   let w=Math.max(x1-x0,140)*1.6,h=Math.max(y1-y0,140)*1.75+40;const cx=(x0+x1)/2,cy=(y0+y1)/2;
-  const bw=svg.clientWidth||600,bh=svg.clientHeight||600,ar=bw/bh;
-  if(w/h<ar)w=h*ar;else h=w/ar;
+  const R=svg.getBoundingClientRect(),bw=R.width||600,bh=R.height||600,ar=bw/bh;
+  if(isFinite(ar)&&ar>0.25&&ar<4){if(w/h<ar)w=h*ar;else h=w/ar;}
   svg.setAttribute('viewBox',`${(cx-w/2).toFixed(1)} ${(cy-h/2-h*0.1).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
-  const k=Math.max(w/bw,0.12)*1.0, r=15*k;
+  const k=Math.max(w/bw,h/bh,0.12), r=15*k;
   const vb=[cx-w/2,cy-h/2-h*0.1,w,h];
   let g=baseLayer(k,vb,d.city);
   for(const o of DAYS){if(o.id===cur||o.city!==d.city)continue;for(const s of o.stops){g+=`<circle cx="${X(s.ll[1])}" cy="${Y(s.ll[0])}" r="${5*k}" fill="${o.col}" opacity=".25"/>`}}
